@@ -1,0 +1,96 @@
+@media (max-width: 380px) {
+  .gallery-header {
+    gap: 6px;
+  }
+  .follow-generation.text-button {
+    font-size: 9px;
+  }
+}
+@media (max-height: 550px) {
+  .messages {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 1000px) and (max-height: 500px) {
+  .masthead {
+    height: 48px;
+  }
+  .sidebar {
+    top: 48px;
+  }
+  .sidebar-shade {
+    top: 48px;
+  }
+  .composer-region {
+    padding-bottom: 5px;
+  }
+  .composer {
+    padding: 6px 9px;
+  }
+  .composer textarea {
+    min-height: 24px;
+    max-height: 56px;
+    padding-bottom: 3px;
+  }
+  .composer-toolbar {
+    margin-top: 2px;
+  }
+  .context-row {
+    padding-bottom: 5px;
+  }
+  .attachment-tile,
+  .attachment-preview {
+    width: 40px;
+  }
+  .attachment-preview {
+    height: 28px;
+  }
+  .mention-tag {
+    min-height: 18px;
+    font-size: 8px;
+    padding: 2px 0;
+  }
+  .attachment-remove {
+    width: 20px;
+    height: 20px;
+  }
+  .messages {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .gallery-slide {
+    height: clamp(90px, calc(var(--app-height, 100dvh) - 290px), 190px);
+  }
+  .gallery-header {
+    height: 34px;
+  }
+  .gallery-bottom {
+    padding: 6px 10px;
+  }
+  .gallery {
+    margin-bottom: 12px;
+  }
+  .filmstrip {
+    width: auto;
+  }
+  .result-actions {
+    width: auto;
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.mode-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 12px 0 20px;
+}

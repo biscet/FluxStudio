@@ -1,0 +1,104 @@
+/* An exposure strip develops across seven stops; the meter below uses server progress. */
+.exposure-proof {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  height: 42px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.exposure-proof i {
+  background-color: var(--tone);
+  position: relative;
+  overflow: hidden;
+}
+.exposure-proof i:nth-child(1) {
+  --tone: #393740;
+}
+.exposure-proof i:nth-child(2) {
+  --tone: #4a4653;
+}
+.exposure-proof i:nth-child(3) {
+  --tone: #605967;
+}
+.exposure-proof i:nth-child(4) {
+  --tone: #766d80;
+}
+.exposure-proof i:nth-child(5) {
+  --tone: #92879d;
+}
+.exposure-proof i:nth-child(6) {
+  --tone: #afa3ba;
+}
+.exposure-proof i:nth-child(7) {
+  --tone: #cfc3d7;
+}
+.exposure-proof::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(104deg, transparent 34%, #f6eaff40 49%, transparent 64%);
+  animation: expose 2.8s cubic-bezier(0.42, 0, 0.4, 1) infinite;
+}
+.exposure-proof i::after {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: 1px;
+  background: #ffffff19;
+}
+@keyframes expose {
+  0% {
+    transform: translateX(-85%);
+  }
+  75%,
+  100% {
+    transform: translateX(85%);
+  }
+}
+.developing-frame.measured .exposure-proof::after {
+  animation-duration: 3.8s;
+}
+.developing-frame.paused .exposure-proof::after {
+  animation-play-state: paused;
+  opacity: 0;
+}
+.developing-frame.paused .exposure-proof {
+  opacity: 0.5;
+}
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+  .composer-submit {
+    gap: 5px;
+  }
+  #model-select-button {
+    width: 107px;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .composer-tools {
+    gap: 4px;
+  }
+  #variant-count-button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .composer-tools .attach-button,
+  .composer-tools .settings-trigger {
+    width: 32px;
+  }
+  #model-select-button {
+    width: 94px;
+  }
+}
+@media (max-height: 500px) {
+  .exposure-proof {
+    height: 19px;
+    margin-bottom: 0;
+  }
+  .developing-frame {
+    gap: 5px;
+  }
+}

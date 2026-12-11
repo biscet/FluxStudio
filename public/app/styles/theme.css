@@ -1,0 +1,106 @@
+:root {
+  color-scheme: dark;
+  --bg: #1d1e22;
+  --ink: #23202c;
+  --sidebar: #18191c;
+  --surface: #26272c;
+  --raised: #33343b;
+  --line: #404147;
+  --text: #eeeeef;
+  --muted: #adaeb7;
+  --accent: #d0c7ec;
+  --accent-strong: #80739f;
+  --danger: #e7a5ac;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --display: 'Avenir Next', 'Trebuchet MS', var(--font);
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font: 15px var(--font);
+  color: var(--text);
+  background: var(--bg);
+}
+/* The preview checkerboard and exposure meter retain their photographic values. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf9fb;
+  --ink: #fff;
+  --sidebar: #f3f2f5;
+  --surface: #fff;
+  --raised: #eae8ee;
+  --line: #cfccd5;
+  --text: #25232a;
+  --muted: #625e69;
+  --accent: #625276;
+  --accent-strong: #8c7d9d;
+  --danger: #a53d52;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+a,
+summary {
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s,
+    opacity 0.18s,
+    transform 0.18s;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button svg,
+a svg,
+[data-icon] svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}

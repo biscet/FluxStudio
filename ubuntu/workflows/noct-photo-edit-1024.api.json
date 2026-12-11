@@ -1,0 +1,172 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "NoctQ_V4_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "NoctCLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "qwen2.1-detail-fix-2.0.safetensors",
+      "strength_model": 0.6
+    }
+  },
+  "5": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "lora_name": "qwen-image-2.1-consistency.safetensors",
+      "strength_model": 0.5
+    }
+  },
+  "6": {
+    "class_type": "NoctTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "prompt": "Preserve the identity and facial features of the people in the reference images. Change the lighting to soft golden-hour sunlight. Preserve the composition and all objects.",
+      "negative_prompt": "",
+      "image_1": [
+        "21",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "NoctEmptyLatent",
+    "inputs": {
+      "width": 1024,
+      "height": 1024
+    }
+  },
+  "11": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "9",
+        0
+      ],
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "6",
+        1
+      ],
+      "latent_image": [
+        "6",
+        2
+      ],
+      "seed": 123456789,
+      "steps": 40,
+      "cfg": 6,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "simple",
+      "denoise": 1
+    }
+  },
+  "12": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "11",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 8
+    }
+  },
+  "13": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "12",
+        0
+      ],
+      "filename_prefix": "Studio/NoctQ"
+    }
+  },
+  "20": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "select-your-photo.png [input]"
+    }
+  },
+  "21": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "20",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": 1024,
+      "height": 1024,
+      "crop": "disabled"
+    }
+  },
+  "8": {
+    "class_type": "QwenImage21BlockCacheT8",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "residual_diff_threshold": 0.03,
+      "start_percent": 0.1,
+      "end_percent": 0.9,
+      "max_consecutive_hits": 2,
+      "cache_device": "gpu",
+      "metric_stride": 8,
+      "max_cache_mb": 1024,
+      "threshold_mode": "two_stage",
+      "split_ratio": 0.35,
+      "late_threshold": 0.15
+    }
+  },
+  "9": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "8",
+        0
+      ],
+      "device": "gpu",
+      "dtype": "default"
+    }
+  }
+}

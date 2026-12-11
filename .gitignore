@@ -1,0 +1,25 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+*.part
+.ruff_cache/
+
+# Local Studio and ComfyUI data
+input/
+output/
+temp/
+deleted-chats/
+Studio/chats/
+/chats/
+flux-studio-v[0-9]*.json

@@ -1,0 +1,181 @@
+/* The sheet keeps common frame controls in view and groups model-specific ones. */
+.settings-dialog {
+  width: min(464px, calc(100vw - 32px));
+  max-height: min(850px, calc(var(--app-height, 100dvh) - 48px));
+  border-radius: 14px;
+  overflow: hidden;
+  background: light-dark(#ffffff, #222327);
+}
+.settings-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.settings-dialog .dialog-heading,
+.settings-dialog .dialog-footer {
+  padding: 16px 24px;
+}
+.dialog-heading h2 {
+  font: 600 22px/1.2 var(--display);
+  letter-spacing: -0.035em;
+}
+#settings-model {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.settings-body {
+  min-height: 0;
+  padding: 0 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#b8b4bf, #575760) transparent;
+}
+.settings-group,
+#noct-settings,
+#reference-settings {
+  display: grid;
+  gap: 20px;
+}
+.settings-group {
+  padding: 21px 0;
+}
+.settings-body fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.settings-body legend {
+  padding: 0;
+  margin-bottom: 9px;
+  font-weight: 550;
+}
+.settings-body {
+  font-size: 13px;
+}
+.settings-body small,
+.field-hint {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--muted);
+}
+.field-hint {
+  margin: 7px 0 0;
+}
+.settings-section {
+  border-top: 1px solid var(--line);
+}
+.settings-section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  padding: 16px 2px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.settings-section > summary::-webkit-details-marker {
+  display: none;
+}
+.settings-section > summary::after {
+  margin-right: 5px;
+  color: var(--muted);
+}
+.settings-section[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.settings-section > summary:hover {
+  color: var(--accent);
+}
+.settings-section > summary:focus-visible {
+  outline-offset: -2px;
+}
+.settings-section > .settings-group {
+  padding-top: 3px;
+}
+.aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.aspect-grid label,
+.segmented label {
+  cursor: pointer;
+  position: relative;
+}
+.aspect-grid input,
+.segmented input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.aspect-grid label > span,
+.segmented label > span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.aspect-grid label > span {
+  height: 58px;
+  grid-template-rows: 25px auto;
+  align-content: center;
+  gap: 3px;
+}
+.aspect-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+}
+.aspect-icon.auto {
+  border-style: dashed;
+}
+.aspect-icon.landscape {
+  width: 20px;
+  height: 15px;
+}
+.aspect-icon.portrait {
+  width: 15px;
+  height: 20px;
+}
+.aspect-icon.wide {
+  width: 23px;
+  height: 13px;
+}
+.aspect-icon.tall {
+  width: 13px;
+  height: 23px;
+}
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.segmented label > span {
+  min-height: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.settings-body input:checked + span {
+  color: light-dark(#4c3b64, #e1d8f3);
+  background: light-dark(#eee9f4, #36323f);
+  border-color: light-dark(#a18fb3, #90849f);
+}
+.settings-body input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.settings-body input:disabled + span {
+  opacity: 0.55;
+  cursor: default;
+}

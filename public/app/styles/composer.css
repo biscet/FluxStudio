@@ -1,0 +1,170 @@
+/* Composer and the live frame-size shortcut share one alignment. */
+.workspace:has(.empty) {
+  justify-content: center;
+}
+.workspace:has(.empty) .messages {
+  flex: 0 1 auto;
+  width: min(100%, 840px);
+  margin: 0 auto;
+  padding: 0 28px;
+  overflow: visible;
+}
+.empty {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 18px;
+}
+.empty h1 {
+  margin: 0;
+  font: 550 clamp(26px, 3.2vw, 40px)/1.15 var(--display);
+  letter-spacing: -0.045em;
+}
+.frame-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px;
+  border-radius: 4px;
+  color: var(--muted);
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+.frame-format:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.format-shape {
+  width: var(--frame-width);
+  height: var(--frame-height);
+  display: inline-block;
+  border: 1px solid currentColor;
+  position: relative;
+}
+.format-shape::before,
+.format-shape::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+}
+.format-shape::before {
+  left: -3px;
+  top: -3px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.format-shape::after {
+  right: -3px;
+  bottom: -3px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+.workspace:has(.empty) .composer-region {
+  max-width: 840px;
+}
+.composer {
+  border: 1px solid light-dark(#ccc9d2, #494950);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 13px;
+  transition: border-color 0.14s;
+}
+.composer:focus-within {
+  border-color: light-dark(#8c809a, #898292);
+}
+.composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  max-height: 160px;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 5px 6px 12px;
+  color: var(--text);
+  font: 16px/1.5 var(--font);
+  scrollbar-width: thin;
+}
+.composer textarea::placeholder {
+  color: var(--muted);
+}
+.workspace:has(.empty) .composer textarea {
+  min-height: 75px;
+}
+.composer-toolbar,
+.composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.composer-toolbar {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.attach-button,
+.settings-trigger,
+.picker-button,
+.send-button {
+  height: 36px;
+  border-radius: 6px;
+}
+.attach-button {
+  width: 36px;
+}
+.settings-trigger,
+.picker-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 9px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.settings-trigger svg {
+  width: 16px;
+  height: 16px;
+}
+.settings-trigger:hover,
+.picker-button:hover:not(:disabled),
+.picker-button[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--raised);
+}
+.setting-badge {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+.workspace:has(.empty) .setting-badge {
+  display: none;
+}
+.send-button {
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--ink);
+  background: var(--accent);
+}
+.send-button:hover:not(:disabled) {
+  background: light-dark(#514363, #e2daf6);
+}
+.send-button:disabled {
+  opacity: 1;
+  background: light-dark(#e3e1e6, #3a3b42);
+  color: light-dark(#696772, #90919a);
+}
+.new-chat {
+  background: var(--surface);
+}
+.chat-thumb {
+  border-radius: 3px;
+}
+.chat-item {
+  min-height: 55px;
+}

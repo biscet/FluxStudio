@@ -1,0 +1,43 @@
+[
+  {
+    "mode": "noct",
+    "path": "diffusion_models/NoctQ_V4_int8_convrot.safetensors",
+    "displayName": "Noct-Q V4",
+    "shortName": "Noct-Q V4",
+    "size": 7256784368,
+    "revision": "a81b9af51120a78e285e57906f2250a2a02080e9",
+    "source": "https://huggingface.co/Noctaluna"
+  },
+  {
+    "mode": "noct",
+    "path": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+    "size": 9350798360,
+    "repo": "Comfy-Org/Qwen-Image-2.1",
+    "revision": "df94239739eef7205973a145ffa6f441f7b64e84",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/df94239739eef7205973a145ffa6f441f7b64e84/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+  },
+  {
+    "mode": "noct",
+    "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+    "size": 675509688,
+    "repo": "Comfy-Org/Qwen-Image-2.1",
+    "revision": "df94239739eef7205973a145ffa6f441f7b64e84",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/df94239739eef7205973a145ffa6f441f7b64e84/vae/qwen_image_2.1_vae_bf16.safetensors"
+  },
+  {
+    "mode": "noct",
+    "path": "loras/qwen2.1-detail-fix-2.0.safetensors",
+    "size": 54800124,
+    "repo": "e-n-v-y/Qwen-Image-2.1-Fix-v2.0",
+    "revision": "045f682888e1f32977d1d7358e5022228fbac4f8",
+    "url": "https://huggingface.co/e-n-v-y/Qwen-Image-2.1-Fix-v2.0/resolve/045f682888e1f32977d1d7358e5022228fbac4f8/qwen2.1-detail-fix-2.0.safetensors"
+  },
+  {
+    "mode": "noct",
+    "path": "loras/qwen-image-2.1-consistency.safetensors",
+    "size": 159436496,
+    "repo": "ausboss/Qwen-Image-2.1-Consistency-LoRA",
+    "revision": "8f05b0fa027d517fa396fb31b71e0eaf48110e89",
+    "url": "https://huggingface.co/ausboss/Qwen-Image-2.1-Consistency-LoRA/resolve/8f05b0fa027d517fa396fb31b71e0eaf48110e89/qwen-image-2.1-consistency.safetensors"
+  }
+]

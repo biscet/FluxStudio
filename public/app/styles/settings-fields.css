@@ -1,0 +1,154 @@
+.select-field,
+.toggle-row,
+.number-field,
+.lora-field,
+.range-field > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.select-field .picker-button {
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 0 11px;
+  min-width: 88px;
+  justify-content: space-between;
+  background: var(--surface);
+}
+.toggle-row {
+  cursor: pointer;
+  min-height: 28px;
+}
+.toggle-row small,
+.lora-field small {
+  margin-top: 3px;
+}
+#image-transparency small {
+  display: inline;
+  margin-left: 4px;
+  font: 11px var(--mono);
+}
+.toggle-row input {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  background: light-dark(#82808c, #4a4b52);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+.toggle-row input::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 3px;
+  left: 3px;
+  border-radius: 50%;
+  background: light-dark(#ffffff, #d3d3d8);
+  transition: transform 0.14s;
+}
+.toggle-row input:checked {
+  background: var(--accent);
+}
+.toggle-row input:checked::after {
+  transform: translateX(14px);
+  background: var(--ink);
+}
+.settings-body input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.range-field {
+  display: grid;
+  gap: 5px;
+}
+.range-field output {
+  color: var(--accent);
+  font: 12px var(--mono);
+}
+.range-field input,
+#mask-brush {
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  margin: 2px 0;
+  cursor: pointer;
+}
+.range-field input::-webkit-slider-runnable-track,
+#mask-brush::-webkit-slider-runnable-track {
+  height: 3px;
+  background: light-dark(#c6c2cd, #55545c);
+  border-radius: 2px;
+}
+.range-field input::-moz-range-track,
+#mask-brush::-moz-range-track {
+  height: 3px;
+  background: light-dark(#c6c2cd, #55545c);
+}
+.range-field input::-webkit-slider-thumb,
+#mask-brush::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.range-field input::-moz-range-thumb,
+#mask-brush::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: var(--accent);
+  border-radius: 50%;
+}
+#mask-brush {
+  width: 110px;
+}
+.number-field input,
+.lora-field input,
+#negative {
+  min-height: 36px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 14px;
+}
+.number-field input,
+.lora-field input {
+  width: 86px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.number-field input {
+  width: 135px;
+}
+#negative-field {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 8px;
+}
+#negative {
+  width: 100%;
+  resize: vertical;
+}
+#seed-last {
+  justify-self: end;
+}
+.settings-body .form-error {
+  line-height: 1.5;
+  color: var(--danger);
+}
+.settings-dialog .primary-button {
+  min-width: 88px;
+  min-height: 38px;
+  border-radius: 6px;
+  padding: 8px 16px;
+}

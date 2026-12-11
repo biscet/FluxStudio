@@ -1,0 +1,94 @@
+.gallery {
+  border: 1px solid light-dark(#d9d7de, #37383e);
+  background: light-dark(#ffffff, #242529);
+  border-radius: 13px;
+  box-shadow: 0 8px 32px #070a101a;
+}
+/* A film splice marks the space between generation turns. */
+.messages > .gallery:has(+ .message) {
+  --splice-gap: clamp(72px, 8vw, 96px);
+  position: relative;
+  margin-bottom: var(--splice-gap);
+}
+.messages > .gallery:has(+ .message)::before,
+.messages > .gallery:has(+ .message)::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--splice-gap) / 2);
+  inset-inline: 0;
+  margin-inline: auto;
+  pointer-events: none;
+  animation: develop 0.22s ease-out both;
+}
+.messages > .gallery:has(+ .message)::before {
+  width: clamp(74px, 10vw, 108px);
+  height: 1px;
+  background:
+    linear-gradient(to right, transparent, var(--accent-strong)) left center,
+    linear-gradient(to left, transparent, var(--accent-strong)) right center;
+  background-repeat: no-repeat;
+  background-size: calc(50% - 11px) 1px;
+}
+.messages > .gallery:has(+ .message)::after {
+  width: 4px;
+  height: 9px;
+  border-inline: 1px solid var(--accent-strong);
+  border-inline-start-color: var(--muted);
+  transform: translateY(-50%) skewX(-23deg);
+}
+.gallery-header {
+  height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+}
+.gallery-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.gallery-count {
+  font: 10px var(--mono);
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+.series-status {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.series-status.is-working::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.cancel-series {
+  width: 28px;
+  height: 28px;
+}
+.cancel-series svg {
+  width: 14px;
+  height: 14px;
+}
+.follow-generation.text-button {
+  font-size: 10px;
+  min-height: 28px;
+  padding: 4px 5px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent);
+}
+.follow-generation svg {
+  width: 13px;
+  height: 13px;
+}

@@ -1,0 +1,133 @@
+/* All popup options live in the document top layer, including inside dialogs. */
+.picker {
+  display: inline-flex;
+  min-width: 0;
+}
+.picker > select {
+  display: none;
+}
+.picker-button::after,
+.settings-section > summary::after {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.picker-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#model-select-button {
+  background: light-dark(#eeecf0, #313036);
+  border: 1px solid light-dark(#d2cfd8, #48464e);
+  color: var(--text);
+  font-weight: 550;
+  padding: 0 12px;
+  gap: 11px;
+}
+#model-select-button:hover,
+#model-select-button[aria-expanded='true'] {
+  border-color: light-dark(#91849f, #817a8e);
+}
+.picker-list {
+  z-index: 20;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid light-dark(#c6c3cc, #525159);
+  border-radius: 9px;
+  box-shadow: 0 8px 26px #0005;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: var(--text);
+  background: light-dark(#ffffff, #292a2f);
+}
+.picker-list [role='option'] {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 9px 28px 9px 10px;
+  min-height: 35px;
+  align-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  font: 13px/1.35 var(--font);
+}
+.picker-list [role='option'] small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.picker-list [role='option'].highlight {
+  background: light-dark(#efedf3, #3a3941);
+}
+.picker-list [role='option']:hover:not([aria-disabled='true']) {
+  background: light-dark(#e7e5ec, #414048);
+}
+.picker-list [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-65%) rotate(42deg);
+}
+.picker-list [aria-disabled='true'] {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+
+.developing-frame {
+  width: min(64%, 280px);
+  display: grid;
+  gap: 10px;
+}
+.progress-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.progress-label {
+  font-size: 14px;
+}
+.progress-value,
+.elapsed {
+  font: 11px/1.4 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.progress-track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--line);
+}
+.progress-track > span {
+  display: block;
+  height: 100%;
+  width: var(--progress, 0%);
+  background: var(--accent);
+  transition: width 0.28s ease-out;
+}
+.progress-track.indeterminate > span {
+  width: 28%;
+  opacity: 0;
+}
+.progress-track.paused:not(.indeterminate) > span {
+  opacity: 0.45;
+}
+.job-spec {
+  color: var(--muted);
+  font: 11px/1.5 var(--mono);
+}

@@ -1,0 +1,206 @@
+import { deletingChats, pending, state, save, allPending, current } from '../../entities/chat/store.js';
+import { toast } from '../../shared/ui/toast.js';
+import { t } from '../../shared/i18n/index.js';
+import { activity, progress } from '../../entities/generation/connection.js';
+import { settings, variantSeeds } from '../../entities/generation/settings.js';
+import { availableModels, catalog } from '../../entities/generation/catalog.js';
+import { makePrompt } from '../../entities/generation/prompt.js';
+import { uid } from '../../shared/lib/uid.js';
+import { references } from '../../entities/media/reference.js';
+import { $ } from '../../shared/ui/dom.js';
+import { scrollBottom } from '../../shared/ui/viewport.js';
+import { transition } from '../../shared/ui/appearance.js';
+import { post, api } from '../../shared/api/client.js';
+import { friendlyError, finishFromHistory } from '../../entities/generation/history.js';
+import { ACTIVE } from '../../entities/generation/series.js';
+
+export function createJobQueue({ renderAll, renderSidebar, renderMessages, renderComposer, poll, notify }) {
+  let submittingQueue = false;
+  async function createJob(chat, text, raw, reference, forceRandom = false) {
+    if (deletingChats.has(chat.id)) return toast(t('Дождитесь удаления чата.'));
+    if (pending(chat)) return toast(t('В этом чате уже идёт генерация.'));
+    if (!activity.online) return toast(t('Включите генератор в панели сервера.'));
+    let config, plans;
+    try {
+      config = settings(raw, reference);
+      if (availableModels !== null && !availableModels.includes(config.model))
+        throw Error(t('Модель ещё не установлена на сервере.'));
+      plans = variantSeeds(config, forceRandom).map((seed) => ({
+        seed,
+        ...makePrompt(text, config, reference, seed),
+      }));
+    } catch (error) {
+      return toast(t(error.message));
+    }
+    const started = Date.now(),
+      batchId = uid(),
+      wasEmpty = !chat.messages.length;
+    // Keep the first seed available when the user switches off random generation.
+    chat.settings.seed = plans[0].seed;
+    const user = {
+      id: uid(),
+      role: 'user',
+      text: text.trim(),
+      reference: reference ? references(reference).map((x) => ({ ...x })) : null,
+      started,
+      batchId,
+      batchCount: plans.length,
+    };
+    const variants = plans.map((plan, index) => ({
+      id: uid(),
+      role: 'assistant',
+      status: 'waiting_submit',
+      promptId: uid(),
+      started,
+      modelInfo: catalog.get(config.model),
+      text: user.text,
+      settings: { ...config },
+      reference: user.reference,
+      seed: plan.seed,
+      width: plan.width,
+      height: plan.height,
+      batchId,
+      batchCount: plans.length,
+      variantIndex: index + 1,
+    }));
+    chat.messages.push(user, ...variants);
+    chat.updated = started;
+    chat.draft = '';
+    if (wasEmpty) chat.title = text.trim().slice(0, 58);
+    const composer = $('composer');
+    const start = wasEmpty && chat.id === state.activeId ? composer.getBoundingClientRect() : null;
+    save();
+    if (chat.id === state.activeId) renderAll();
+    else renderSidebar();
+    scrollBottom(true);
+    if (start) {
+      const dy = start.top - composer.getBoundingClientRect().top;
+      transition(composer, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], 260);
+    }
+    await flushQueued();
+  }
+  async function flushQueued() {
+    if (submittingQueue || !activity.online) return;
+    submittingQueue = true;
+    try {
+      let next;
+      while (activity.online && (next = allPending().find(({ message }) => message.status === 'waiting_submit'))) {
+        const { chat, message } = next;
+        if (message.cancelRequested) {
+          settle(chat, message, { status: 'cancelled' });
+          continue;
+        }
+        // Persist before POST: only never-sent records may resume after a reload.
+        message.status = 'submitting';
+        save();
+        try {
+          const graph = makePrompt(message.text, message.settings, message.reference, message.seed);
+          await post(
+            '/prompt',
+            {
+              prompt_id: message.promptId,
+              prompt: graph.prompt,
+              client_id: state.clientId,
+              extra_data: {
+                studio: {
+                  chat_id: chat.id,
+                  text: message.text,
+                  settings: message.settings,
+                  seed: message.seed,
+                  batch_id: message.batchId,
+                  variant_index: message.variantIndex,
+                  batch_count: message.batchCount,
+                },
+              },
+            },
+            45000,
+          );
+          if (message.status === 'submitting') message.status = 'pending';
+        } catch (error) {
+          if (error.status || !(error instanceof TypeError || error.name === 'AbortError')) {
+            settle(chat, message, {
+              status: 'error',
+              error: friendlyError(JSON.stringify(error.detail || error.message)),
+            });
+            continue;
+          } else {
+            message.status = 'reconnecting';
+            message.uncertain = true;
+          }
+        }
+        save();
+        renderSidebar();
+        if (chat.id === state.activeId) {
+          renderMessages();
+          renderComposer();
+        }
+        if (message.cancelRequested && ACTIVE.has(message.status)) await cancelMessage(message, true);
+      }
+    } finally {
+      submittingQueue = false;
+      poll();
+    }
+  }
+  async function repeatMessage(message, variant = true) {
+    await createJob(current(), message.text, { ...message.settings, count: 1 }, message.reference, variant);
+  }
+  async function cancelBatch(chat, batchId) {
+    const messages = chat.messages.filter(
+      (m) => m.role === 'assistant' && m.batchId === batchId && ACTIVE.has(m.status),
+    );
+    messages.forEach((m) => {
+      m.cancelRequested = true;
+    });
+    save();
+    for (const message of messages) await cancelMessage(message, true);
+  }
+
+  async function cancelMessage(message, quiet = false) {
+    if (!ACTIVE.has(message.status)) return;
+    const chat = state.chats.find((c) => c.messages.includes(message));
+    if (!chat) return;
+    message.cancelRequested = true;
+    save();
+    if (message.status === 'waiting_submit') {
+      settle(chat, message, { status: 'cancelled' });
+      return;
+    }
+    try {
+      const history = await api(`/history/${message.promptId}`);
+      const done = finishFromHistory(history[message.promptId]);
+      if (done) {
+        settle(chat, message, done);
+        return;
+      }
+      const result = await post(`/api/jobs/${message.promptId}/cancel`, {});
+      if (result.cancelled === false) {
+        if (!quiet) toast(t('Проверяю состояние задания…'));
+        await poll();
+        return;
+      }
+      settle(chat, message, { status: 'cancelled' });
+    } catch {
+      if (!quiet) toast(t('Не удалось отменить. Повторю после восстановления связи.'));
+    }
+  }
+  function settle(chat, message, result) {
+    if (!ACTIVE.has(message.status)) return;
+    Object.assign(message, result);
+    message.elapsed = Date.now() - message.started;
+    if (message.image) {
+      message.image = { ...message.image, width: message.width, height: message.height };
+      chat.referenceMode = 'auto';
+      chat.reference = null;
+    }
+    chat.updated = Date.now();
+    progress.delete(message.promptId);
+    save();
+    renderSidebar();
+    if (chat.id === state.activeId) {
+      renderMessages();
+      renderComposer();
+    }
+    notify(chat, message);
+  }
+  return { createJob, flushQueued, repeatMessage, cancelMessage, cancelBatch, settle };
+}

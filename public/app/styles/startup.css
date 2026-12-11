@@ -1,0 +1,193 @@
+/* The first visible workspace already has its draft, model catalog and viewport. */
+.app[aria-busy='true'] {
+  visibility: hidden;
+}
+.startup {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 17px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+}
+.startup-mark {
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  animation: studio-light 1.4s ease-in-out infinite alternate;
+}
+@keyframes studio-light {
+  from {
+    opacity: 0.43;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.activity {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.activity::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 28%;
+  background: var(--accent);
+  animation: load-pass 1.55s ease-in-out infinite;
+}
+@keyframes load-pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(360%);
+  }
+}
+.image-dialog {
+  width: min(960px, 96vw);
+}
+.image-dialog img {
+  width: 100%;
+  height: min(72dvh, 760px);
+}
+.image-dialog.loading-image::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 28%;
+  height: 2px;
+  background: var(--accent);
+  animation: load-pass 1.55s ease-in-out infinite;
+}
+
+.composer-submit {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+  margin-left: auto;
+}
+.composer-submit .picker {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#model-select-button {
+  justify-content: space-between;
+  width: clamp(110px, 12vw, 155px);
+  max-width: 100%;
+}
+.composer-submit .send-button {
+  flex: 0 0 38px;
+  width: 38px;
+}
+.composer-tools {
+  flex: 0 1 auto;
+}
+.composer-tools .attach-button,
+.composer-tools .settings-trigger,
+#variant-count-button,
+.icon-button:not(.gallery-arrow),
+.text-button,
+.frame-format,
+.send-button {
+  border: 1px solid var(--line);
+}
+.icon-button:not(.gallery-arrow):hover:not(:disabled),
+.text-button:hover:not(:disabled),
+.frame-format:hover,
+.composer-tools button:hover:not(:disabled),
+.composer-tools button[aria-expanded='true'] {
+  border-color: light-dark(#a49eae, #676570);
+}
+.send-button:not(:disabled) {
+  border-color: var(--accent);
+}
+.composer-tools .settings-trigger {
+  min-width: 0;
+}
+.setting-badge {
+  font-variant-numeric: tabular-nums;
+}
+button > svg,
+[data-icon] > svg,
+summary > svg {
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+button [data-icon] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.pill.icon-only,
+.attachment-remove,
+.icon-button,
+.image-details > summary {
+  padding: 0;
+}
+.attachment-remove {
+  border: 1px solid light-dark(#a49eae, #676570);
+}
+.film-thumb {
+  transition-property: background-color, border-color;
+}
+.result-actions,
+.composer-submit,
+.composer-tools {
+  font-variant-numeric: tabular-nums;
+}
+.result-actions .pill,
+.result-actions summary {
+  height: 36px;
+}
+.image-details[open] > summary {
+  background: var(--raised);
+  border-color: light-dark(#91849f, #817a8e);
+}
+.image-meta dd {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.settings-section[data-expanding] {
+  overflow: clip;
+}
+.settings-section > summary::after {
+  transition: transform 0.18s ease;
+}
+.settings-section[data-expanding='false'] > summary::after {
+  transform: translateY(-2px) rotate(45deg);
+}
+dialog[data-leaving] {
+  pointer-events: none;
+}
+dialog[data-leaving]::backdrop {
+  opacity: 0;
+}
+dialog::backdrop {
+  transition: opacity 0.12s;
+}
+.new-chat {
+  white-space: nowrap;
+}
