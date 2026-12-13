@@ -1,3 +1,5 @@
+import { replacementMask } from './vision.js';
+import { toggleCutout } from './cutout.js';
 import { uid } from '../../shared/lib/uid.js';
 import { t } from '../../shared/i18n/index.js';
 import { dimensions } from '../../entities/generation/settings.js';
@@ -90,35 +92,62 @@ export function activateScene(chat, scene) {
   chat.layerScene = scene;
 }
 
+function version({ image, mask, emptyMask, seed, x, y, scale, generatedPrompt, sourceContext, generationMask }) {
+  // JSON drops undefined properties. Save explicit defaults so a swap after
+  // reloading cannot inherit the other version's cutout or prompt.
+  return {
+    image,
+    mask,
+    emptyMask: !!emptyMask,
+    seed,
+    x,
+    y,
+    scale,
+    generatedPrompt: generatedPrompt ?? null,
+    sourceContext: sourceContext ?? null,
+    generationMask: generationMask ?? null,
+  };
+}
+
 export async function finishLayer(message, file) {
-  const { scene, targetId } = structuredClone(message.layerJob);
+  const { scene, targetId, focus } = structuredClone(message.layerJob);
   const target = scene.layers.find((l) => l.id === targetId);
   const raw = { ...file, width: scene.width, height: scene.height };
-  if (target.image) {
-    const { image, mask, emptyMask, seed, x, y, scale, generatedPrompt } = target;
-    target.previous = { image, mask, emptyMask, seed, x, y, scale, generatedPrompt };
-  }
+  if (target.image?.opaque) raw.opaque = true;
+  if (target.image) target.previous = version(target);
+  const input = mainPhoto(message.reference);
   // The model returned a full canvas. The mask used for sampling already includes the transform.
   Object.assign(target, {
     image: raw,
     seed: message.seed,
     prompt: message.text,
     generatedPrompt: message.text,
-    mask: mainPhoto(message.reference)?.editMask || null,
+    mask: input?.editMask || null,
+    sourceContext: input?.editMask ? fileOf(input) : null,
+    generationMask: null,
     emptyMask: false,
     x: 0,
     y: 0,
     scale: 1,
   });
+  if (input?.editMask && target.previous?.generationMask) {
+    // Preserve isolation across regenerations. A failed refinement must not discard the new image.
+    try {
+      const cutout = await replacementMask(target).catch(() => null);
+      Object.assign(target, cutout || (await toggleCutout(scene, target)));
+    } catch {
+      // The sampling mask remains editable with the brush.
+    }
+  }
   scene.selected = targetId;
   const plain = scene.layers.length === 1 && target.opacity === 1 && target.visible;
   const image = plain ? raw : await uploadCanvas(await renderScene(scene));
-  return { status: 'done', image, images: [raw], layerJob: { scene, targetId } };
+  return { status: 'done', image, images: [raw], layerJob: { scene, targetId, focus } };
 }
 
 export function swapVersion(layer) {
-  const { image, mask, emptyMask, seed, x, y, scale, generatedPrompt } = layer;
-  Object.assign(layer, layer.previous);
+  const latest = version(layer);
+  Object.assign(layer, version(layer.previous));
   layer.prompt = layer.generatedPrompt ?? layer.prompt;
-  layer.previous = { image, mask, emptyMask, seed, x, y, scale, generatedPrompt };
+  layer.previous = latest;
 }

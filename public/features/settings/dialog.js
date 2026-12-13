@@ -6,7 +6,7 @@ import {
   dimensions,
   selectModel,
 } from '../../entities/generation/settings.js';
-import { current, latestSeed, save } from '../../entities/chat/store.js';
+import { current, freshChats, latestSeed, save } from '../../entities/chat/store.js';
 import { resolveReference } from '../../entities/chat/conversation.js';
 import { catalog } from '../../entities/generation/catalog.js';
 import { t } from '../../shared/i18n/index.js';
@@ -15,6 +15,7 @@ import { dismissDialog } from '../../shared/ui/appearance.js';
 
 export function setupGenerationSettings({ syncPicker, renderComposer }) {
   function openSettings(sectionId) {
+    freshChats.delete(current().id);
     const dialog = $('settings-dialog');
     $('settings-error').hidden = true;
     if (!dialog.open) {
@@ -24,7 +25,8 @@ export function setupGenerationSettings({ syncPicker, renderComposer }) {
     const video = MODELS[s.model].video;
     const record = catalog.get(s.model);
     setText($('settings-model'), [record?.name || s.model, record?.quantization].filter(Boolean).join(' · '));
-    $('count-field').hidden = !!video;
+    const layered = s.model === 'noct' && current().autoLayers === true;
+    $('count-field').hidden = !!video || layered;
     $('photo-section').hidden = !!video;
     $('noct-settings').hidden = !!video;
     $('noct-size').hidden = !!video;
@@ -39,7 +41,7 @@ export function setupGenerationSettings({ syncPicker, renderComposer }) {
       $('fps').replaceChildren(...frameRates.map((fps) => new Option(t('{0} кадр/с', fps), String(fps))));
     }
     $('sampler-field').hidden = !!video;
-    $('image-transparency').hidden = !!video;
+    $('image-transparency').hidden = !!video || layered;
     $('reference-settings').hidden = !!video;
     const source = mainPhoto(resolveReference(current()), s.model);
     $('aspect-hint').textContent =

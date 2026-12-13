@@ -15,6 +15,7 @@ function conversationOutputs(chat) {
   for (const message of chat.messages) {
     if (message.role !== 'assistant') continue;
     if (message.promptId) promptIds.add(message.promptId);
+    if (message.sourcePromptId) promptIds.add(message.sourcePromptId);
     for (const image of [message.image, message.video, ...(message.images || [])]) {
       if (image?.type !== 'output') continue;
       const descriptor = { filename: image.filename, subfolder: image.subfolder || '', type: 'output' };

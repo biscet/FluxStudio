@@ -1,3 +1,5 @@
+import { selectionFocus } from './focus.js';
+import { toggleCutout } from './cutout.js';
 import { current, deletingChats, pending, save, saveSoon } from '../../entities/chat/store.js';
 import { activity } from '../../entities/generation/connection.js';
 import { availableModels } from '../../entities/generation/catalog.js';
@@ -63,7 +65,7 @@ export function setupLayers({ createJob, cancelMessage, syncPicker }) {
     if (owner !== layer || chat !== current() || scene !== chat.layerScene)
       throw Error(t('Документ изменён в другой вкладке.'));
     storeDraft(scene, owner, null);
-    Object.assign(owner, selection);
+    Object.assign(owner, selection, { generationMask: null });
     stage.markSaved();
     save();
   }
@@ -153,6 +155,7 @@ export function setupLayers({ createJob, cancelMessage, syncPicker }) {
       if (layer !== scene.layers[0] && (!layer.mask || layer.emptyMask)) throw Error(t('Закрасьте область слоя.'));
       const job = { scene: structuredClone(scene), targetId: layer.id };
       const refs = await prepareLayerInput(job.scene, job.targetId);
+      job.focus = await selectionFocus(job.scene, refs?.[0]?.editMask);
       if (chat !== current() || scene !== chat.layerScene) throw Error(t('Документ изменён в другой вкладке.'));
       const config = {
         ...(chat.settings.model === 'noct' ? chat.settings : {}),
@@ -221,15 +224,19 @@ export function setupLayers({ createJob, cancelMessage, syncPicker }) {
       return select(list[index - 1]);
     }, false),
   );
-  on('copy', () =>
-    run(async () => {
-      const target = layer;
-      const result = await copySelection(scene, target);
-      if (target !== layer || scene !== chat.layerScene) throw Error(t('Документ изменён в другой вкладке.'));
-      Object.assign(layer, result);
-      await select(layer);
-    }),
-  );
+  for (const [name, apply] of [
+    ['copy', copySelection],
+    ['cutout', toggleCutout],
+  ])
+    on(name, () =>
+      run(async () => {
+        const target = layer;
+        const result = await apply(scene, target);
+        if (target !== layer || scene !== chat.layerScene) throw Error(t('Документ изменён в другой вкладке.'));
+        Object.assign(layer, result, { emptyMask: false });
+        await select(layer);
+      }),
+    );
   on('previous', () =>
     run(() => {
       swapVersion(layer);

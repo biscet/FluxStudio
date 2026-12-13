@@ -15,9 +15,17 @@ export function createResultRenderer({ repeatMessage, selectReference, lockSeed,
       renderImage(view, message);
       view.actions.append(
         button(t('Править'), 'edit', () => selectReference(media), 'pill primary'),
-        button(t('Слои'), 'layers', () => openLayers(message), 'pill'),
+        button(
+          message.autoLayers && message.layerJob
+            ? t('Слои · {0}', message.layerJob.scene.layers.length)
+            : t('Слои'),
+          'layers',
+          () => openLayers(message),
+          'pill',
+        ),
       );
     }
+    if (message.layerWarning) view.slide.append(el('span', 'job-spec', t(message.layerWarning)));
     const download = el('a', 'pill');
     download.href = imageUrl(media, true);
     download.download = media.filename;

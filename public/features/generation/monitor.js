@@ -56,7 +56,9 @@ export function createJobMonitor({ flushQueued, renderComposer, settle, cancelMe
       if (!activity.online) return;
       for (const { chat, message } of jobs) {
         try {
-          const history = await api(`/history/${message.promptId}`);
+          const id = message.promptId;
+          const history = await api(`/history/${id}`);
+          if (message.promptId !== id) continue;
           const finished = finishFromHistory(history[message.promptId]);
           if (finished) {
             settle(chat, message, finished);

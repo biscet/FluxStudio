@@ -109,7 +109,7 @@ export async function uploadCanvas(canvas) {
 }
 
 export async function prepareLayerInput(scene, targetId) {
-  const target = scene.layers.find((layer) => layer.id === targetId);
+  let target = scene.layers.find((layer) => layer.id === targetId);
   if (!target) throw Error(t('Не удалось прочитать слои изображения.'));
   if (target === scene.layers[0]) {
     const foreground = scene.layers.slice(1).some((l) => l.image && l.visible && l.opacity > 0 && !l.emptyMask);
@@ -118,6 +118,7 @@ export async function prepareLayerInput(scene, targetId) {
     const guide = await renderScene(scene, { excludeId: targetId });
     return [{ ...(await uploadCanvas(guide)), role: 'reference' }];
   }
+  if (target.generationMask) target = { ...target, mask: target.generationMask };
   if (!target.mask) throw Error(t('Закрасьте область слоя.'));
   const moved = target.x || target.y || (target.scale ?? 1) !== 1;
   const editMask =

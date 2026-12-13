@@ -102,6 +102,7 @@
   min-width: 0;
 }
 .composer-toolbar {
+  container-type: inline-size;
   justify-content: space-between;
   margin-top: 8px;
 }
@@ -135,6 +136,34 @@
 .picker-button[aria-expanded='true'] {
   color: var(--text);
   background: var(--raised);
+}
+#auto-layers[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  border-color: var(--accent-strong);
+  color: var(--accent);
+}
+#auto-layers[aria-pressed='true']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 23%, var(--surface));
+}
+@container (max-width: 520px) {
+  .composer-tools .settings-trigger {
+    width: 38px;
+    padding: 0;
+  }
+  .composer-tools .settings-name {
+    display: none;
+  }
+}
+@container (max-width: 360px) {
+  .composer-toolbar .composer-tools {
+    gap: 2px;
+  }
+  #variant-count-button span {
+    display: none;
+  }
+  #variant-count-button::before {
+    content: attr(data-count);
+  }
 }
 .setting-badge {
   font: 11px var(--mono);

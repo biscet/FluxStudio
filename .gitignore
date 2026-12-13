@@ -23,3 +23,6 @@ deleted-chats/
 Studio/chats/
 /chats/
 flux-studio-v[0-9]*.json
+
+# Local Apple Vision build
+/scripts/layers-mac/foreground

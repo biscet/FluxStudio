@@ -280,7 +280,8 @@
   line-height: 1.3;
   padding: 3px;
 }
-#layer-reset:has(+ [hidden] + [hidden]) {
+#layer-reset:not(:has(~ .text-button:not([hidden]))),
+#layer-cutout:not([hidden]) + #layer-previous {
   grid-column: 1 / -1;
 }
 #layer-name,

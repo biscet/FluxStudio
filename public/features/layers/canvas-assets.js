@@ -13,7 +13,7 @@ export function surface({ width, height }) {
   return canvas;
 }
 
-async function decode(url, mask) {
+async function decode(url, mask, opaque) {
   const source = new Image();
   source.src = url;
   try {
@@ -22,12 +22,19 @@ async function decode(url, mask) {
     throw Error(t('Не удалось прочитать слои изображения.'));
   }
   const ratio = Math.min(1, 2048 / Math.max(source.naturalWidth, source.naturalHeight));
-  if (!mask && ratio === 1) return source;
+  if (!mask && !opaque && ratio === 1) return source;
   const width = Math.max(1, Math.round(source.naturalWidth * ratio));
   const height = Math.max(1, Math.round(source.naturalHeight * ratio));
   const canvas = surface({ width, height });
   const ctx = canvas.getContext('2d');
   ctx.drawImage(source, 0, 0, width, height);
+  if (opaque && !mask) {
+    // Noct can emit near-opaque RGBA for a photographic plate. Keep its RGB
+    // intact and let the editable object mask supply all transparency.
+    const frame = ctx.getImageData(0, 0, width, height);
+    for (let i = 3; i < frame.data.length; i += 4) frame.data[i] = 255;
+    ctx.putImageData(frame, 0, 0);
+  }
   if (mask) {
     // ComfyUI stores coverage in the red channel. Canvas compositing uses alpha instead.
     const frame = ctx.getImageData(0, 0, width, height);
@@ -43,7 +50,7 @@ async function decode(url, mask) {
 
 function keyFor(file, mask) {
   if (file instanceof HTMLCanvasElement) return file;
-  return (mask ? 'mask:' : 'image:') + imageUrl(file);
+  return (mask ? 'mask:' : file.opaque ? 'opaque:' : 'image:') + imageUrl(file);
 }
 
 export function resolveAsset(file, mask) {
@@ -56,7 +63,7 @@ export function resolveAsset(file, mask) {
     return previous.promise;
   }
   const entry = { pixels: 0 };
-  entry.promise = decode(imageUrl(file), mask).then(
+  entry.promise = decode(imageUrl(file), mask, file.opaque).then(
     (asset) => {
       if (cache.get(key) !== entry) return asset;
       entry.pixels = asset.width * asset.height;

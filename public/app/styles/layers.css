@@ -180,7 +180,7 @@
   .masthead #layers-open {
     padding-inline: 8px;
   }
-  .layers-head > [data-icon] {
+  .layers-head > span[data-icon] {
     display: none;
   }
   .layers-exports .pill {

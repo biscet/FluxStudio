@@ -58,6 +58,7 @@ export const layersDialog = /* html */ `
           <output id="layer-scale-value" for="layer-scale"></output></label>
         <button class="text-button" id="layer-reset">Сбросить положение</button>
         <button class="text-button" id="layer-copy" hidden>Копировать выделение</button>
+        <button type="button" class="text-button" id="layer-cutout" hidden>Отделить объект</button>
         <button class="text-button" id="layer-previous" hidden>Вернуть прошлую версию</button>
       </div>
     </aside>

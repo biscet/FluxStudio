@@ -9,7 +9,7 @@
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.mjs",
     "test:python": "python3 -m unittest discover -s tests",
-    "test:browser": "node tests/render.browser.mjs && node tests/mask.browser.mjs && node tests/mask-webkit.mjs && node tests/layers.browser.mjs",
+    "test:browser": "node tests/render.browser.mjs && node tests/mask.browser.mjs && node tests/mask-webkit.mjs && node tests/layers.browser.mjs && node tests/auto-layers.browser.mjs",
     "check": "npm run lint && npm run format:check && npm test && npm run test:python"
   },
   "engines": {

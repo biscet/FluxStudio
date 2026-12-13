@@ -81,6 +81,9 @@ export function showSelection(scene, layer, syncPicker) {
   $('layer-down').disabled = blocked || index < 2 || scene.layers[index - 1].locked;
   $('layer-up').disabled = blocked || base || index === scene.layers.length - 1 || scene.layers[index + 1].locked;
   $('layer-duplicate').disabled = base || (!layer.image && !layer.mask);
+  const cutout = $('layer-cutout');
+  cutout.hidden = base || blocked || !layer.sourceContext || !layer.image || !layer.mask;
+  cutout.textContent = layer.generationMask ? t('Вернуть маску') : t('Отделить объект');
   $('layer-previous').hidden = !layer.previous;
   $('layer-prompt').value = layer.prompt;
   $('layer-prompt').placeholder = base ? t('Опишите фон и освещение…') : t('Что нарисовать в выделенной области?');

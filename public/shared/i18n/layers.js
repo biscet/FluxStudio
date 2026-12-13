@@ -1,5 +1,17 @@
 export const layerLabels = {
   Слои: 'Layers',
+  'Отделить объект': 'Isolate subject',
+  'Вернуть маску': 'Restore mask',
+  'Объект не найден. Исходная маска сохранена.': 'No subject detected. The original mask is unchanged.',
+  'Слои · {0}': 'Layers · {0}',
+  '1/2 · Сцена': '1/2 · Scene',
+  '2/2 · Фон': '2/2 · Background',
+  'Объект {0}': 'Subject {0}',
+  'Пустой фон с тем же освещением и перспективой.': 'Empty background with matching lighting and perspective.',
+  'Не удалось отделить объекты. Исходный кадр сохранён.':
+    'Could not separate the subjects. The original image is saved.',
+  'По слоям': 'Auto layers',
+  'Создать изображение по слоям': 'Generate a layered image',
   'Маска сохранена только в этой вкладке. Откройте слои после подключения.':
     'Mask saved in this tab only. Reopen Layers once connected.',
   'Копировать выделение': 'Copy selection',

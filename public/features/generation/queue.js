@@ -14,6 +14,8 @@ import { post, api } from '../../shared/api/client.js';
 import { friendlyError, finishFromHistory } from '../../entities/generation/history.js';
 import { ACTIVE } from '../../entities/generation/series.js';
 
+import { platePrompt } from '../../entities/generation/graphs/plate.js';
+import { planBackground, layeredResult, originalResult } from '../layers/auto.js';
 import { activateScene, finishLayer, forkLayerJob } from '../layers/scene.js';
 
 export function createJobQueue({ renderAll, renderSidebar, renderMessages, renderComposer, poll, notify }) {
@@ -23,9 +25,11 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
     if (deletingChats.has(chat.id)) return toast(t('Дождитесь удаления чата.'));
     if (pending(chat)) return toast(t('В этом чате уже идёт генерация.'));
     if (!activity.online) return toast(t('Включите генератор в панели сервера.'));
+    const { autoLayers: requested, ...options } = raw;
+    const autoLayers = !!requested && !layerJob && options.model === 'noct';
     let config, plans;
     try {
-      config = settings(raw, reference);
+      config = settings(autoLayers ? { ...options, count: 1, transparent: false } : options, reference);
       if (availableModels !== null && !availableModels.includes(config.model))
         throw Error(t('Модель ещё не установлена на сервере.'));
       plans = variantSeeds(config, forceRandom).map((seed) => ({
@@ -57,6 +61,7 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
       promptId: uid(),
       started,
       ...(layerJob && { layerJob }),
+      ...(autoLayers && { autoLayers }),
       modelInfo: catalog.get(config.model),
       text: user.text,
       settings: { ...config },
@@ -100,13 +105,17 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
         message.status = 'submitting';
         save();
         try {
-          const graph = makePrompt(
-            message.text,
-            message.settings,
-            message.reference,
-            message.seed,
-            message.layerJob,
-          );
+          const plate = message.autoPlate;
+          const graph = plate
+            ? platePrompt(
+                message.text,
+                message.settings,
+                { ...(plate.guide || plate.source), editMask: plate.editMask },
+                message.seed,
+                message.width,
+                message.height,
+              )
+            : makePrompt(message.text, message.settings, message.reference, message.seed, message.layerJob);
           await post(
             '/prompt',
             {
@@ -160,7 +169,15 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
       config.seed = message.seed;
       config.randomSeed = false;
     }
-    await createJob(current(), message.text, config, message.reference, variant, forkLayerJob(message));
+    if (message.autoLayers) config.autoLayers = true;
+    await createJob(
+      current(),
+      message.text,
+      config,
+      message.reference,
+      variant,
+      message.autoLayers ? null : forkLayerJob(message),
+    );
   }
   async function cancelBatch(chat, batchId) {
     const messages = chat.messages.filter(
@@ -201,8 +218,56 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
       if (!quiet) toast(t('Не удалось отменить. Повторю после восстановления связи.'));
     }
   }
+  async function assembleAuto(chat, message, image) {
+    const id = message.promptId;
+    const plate = message.autoPlate;
+    const live = () => message.promptId === id && ACTIVE.has(message.status) && state.chats.includes(chat);
+    if (composing.has(message) || !live()) return;
+    composing.add(message);
+    let result;
+    try {
+      if (!plate) {
+        const plan = await planBackground(message, image);
+        if (!live()) return;
+        if (!message.cancelRequested) {
+          progress.delete(id);
+          Object.assign(message, {
+            autoPlate: plan,
+            sourcePromptId: id,
+            promptId: uid(),
+            status: 'waiting_submit',
+            missingAt: null,
+          });
+          save();
+          if (chat.id === state.activeId) renderMessages();
+          return;
+        }
+      } else result = await layeredResult(message, image);
+    } catch {
+      result = originalResult(message, plate?.source || image, image);
+    } finally {
+      composing.delete(message);
+      if (message.status === 'waiting_submit' && message.autoPlate) flushQueued();
+    }
+    if (live()) settle(chat, message, message.cancelRequested ? { status: 'cancelled' } : result);
+  }
+
   function settle(chat, message, result) {
     if (!ACTIVE.has(message.status) || composing.has(message)) return;
+    if (message.autoLayers && !result.autoComplete) {
+      if (message.cancelRequested) result = { status: 'cancelled' };
+      else if (result.image) {
+        const id = message.promptId;
+        const run = () => {
+          if (message.promptId === id) return assembleAuto(chat, message, result.image);
+        };
+        if (navigator.locks)
+          navigator.locks.request('flux-layer-' + id, { ifAvailable: true }, (lock) => lock && run());
+        else run();
+        return;
+      } else if (result.status === 'error' && message.autoPlate)
+        result = originalResult(message, message.autoPlate.source);
+    }
     if (message.layerJob && result.image && !result.layerJob) {
       // A repeated poll or cancel can see the same server output while the PNG is being assembled.
       composing.add(message);

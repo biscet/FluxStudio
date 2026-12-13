@@ -119,7 +119,8 @@ export function createFrameRenderer({ renderResult, repeatMessage }) {
           .join(' · '),
       );
       const p = progressView(message, progress.get(message.promptId), activity.online);
-      setText(card.querySelector('.progress-label'), t(p.label));
+      const stage = message.autoPlate ? t('2/2 · Фон') : t('1/2 · Сцена');
+      setText(card.querySelector('.progress-label'), message.autoLayers ? stage + ' · ' + t(p.label) : t(p.label));
       const track = card.querySelector('.progress-track');
       track.classList.toggle('indeterminate', p.percent === null);
       const paused = !activity.online || message.cancelRequested || message.status === 'cancelling';

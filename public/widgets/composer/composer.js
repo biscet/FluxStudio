@@ -10,6 +10,10 @@ import { icon } from '../../shared/ui/icons.js';
 import { toast } from '../../shared/ui/toast.js';
 import { scrollBottom, autoHeight } from '../../shared/ui/viewport.js';
 
+function useAutoLayers(chat) {
+  return chat.settings.model === 'noct' && chat.autoLayers === true;
+}
+
 export function createComposer({ syncPicker, renderContext, sendOnEnter, createJob, openSettings }) {
   function updateSend() {
     const installed = availableModels === null || availableModels.includes(current().settings.model);
@@ -28,21 +32,24 @@ export function createComposer({ syncPicker, renderContext, sendOnEnter, createJ
     const refs = references(ref);
     const firstRef = mainPhoto(refs, chat.settings.model);
     const { video, defaults } = MODELS[chat.settings.model];
+    const layered = useAutoLayers(chat);
     $('activity').hidden = !(activity.uploading || deletingChats.size);
     updateSend();
     $('send').setAttribute(
       'aria-label',
-      video
-        ? t('Создать видео')
-        : chat.settings.count > 1
-          ? t('Создать {0} варианта', chat.settings.count)
-          : refs.length && !firstRef
-            ? t('Создать кадр по референсам')
-            : refs.length > 1
-              ? t('Объединить фотографии')
-              : ref
-                ? t('Изменить картинку')
-                : t('Создать картинку'),
+      layered
+        ? t('Создать изображение по слоям')
+        : video
+          ? t('Создать видео')
+          : chat.settings.count > 1
+            ? t('Создать {0} варианта', chat.settings.count)
+            : refs.length && !firstRef
+              ? t('Создать кадр по референсам')
+              : refs.length > 1
+                ? t('Объединить фотографии')
+                : ref
+                  ? t('Изменить картинку')
+                  : t('Создать картинку'),
     );
     $('prompt').placeholder = busy
       ? t('Следующее описание…')
@@ -64,9 +71,13 @@ export function createComposer({ syncPicker, renderContext, sendOnEnter, createJ
     select.disabled = !!busy || activity.uploading || !select.options.length;
     for (const option of $('model-select').options)
       option.disabled = availableModels !== null && !availableModels.includes(option.value);
+    $('auto-layers').hidden = chat.settings.model !== 'noct';
+    $('auto-layers').disabled = !!busy || activity.uploading;
+    $('auto-layers').setAttribute('aria-pressed', String(layered));
     $('variant-count').value = String(chat.settings.count || 1);
     $('variant-count').disabled = !!busy;
-    $('variant-count').hidden = !!video;
+    $('variant-count').hidden = !!video || layered;
+    $('variant-count-button').dataset.count = $('variant-count').value;
     syncPicker('model-select');
     syncPicker('variant-count');
     const d = dimensions(
@@ -157,7 +168,17 @@ export function createComposer({ syncPicker, renderContext, sendOnEnter, createJ
     event.preventDefault();
     const chat = current();
     const text = $('prompt').value.trim();
-    if (text && !activity.uploading) createJob(chat, text, chat.settings, resolveReference(chat));
+    if (!text || activity.uploading) return;
+    const raw = useAutoLayers(chat) ? { ...chat.settings, count: 1, autoLayers: true } : chat.settings;
+    createJob(chat, text, raw, resolveReference(chat));
+  });
+
+  $('auto-layers').addEventListener('click', () => {
+    const chat = current();
+    if (chat.settings.model !== 'noct') return;
+    chat.autoLayers = !chat.autoLayers;
+    save();
+    renderComposer();
   });
 
   $('model-select').addEventListener('change', () => {

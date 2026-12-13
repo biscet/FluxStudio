@@ -38,7 +38,15 @@ export async function refreshModels() {
     localStorage.setItem(catalogKey, JSON.stringify(result));
   } catch {}
   const chat = current();
-  if (freshChats.delete(chat?.id) && !chat.messages.length && !chat.draft && !chat.modelSettings) {
+  if (
+    freshChats.delete(chat?.id) &&
+    chat.settings.model !== serverModel &&
+    !chat.messages.length &&
+    !chat.draft &&
+    !chat.modelSettings &&
+    !chat.autoLayers &&
+    !chat.layerScene
+  ) {
     chat.settings = selectModel(chat.settings, serverModel);
     save();
   }
