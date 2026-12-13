@@ -9,9 +9,11 @@ FLUX Studio is a chat interface for working with photos and video on your own Co
 | Task | How to do it |
 | --- | --- |
 | Generate an image | Open a new chat, choose an image model and describe the scene. Request several variants to compare them in the gallery. |
+| Retry a variant | If a frame fails or you cancel it, select it in the gallery and click **Retry**. Only that frame runs again, with its original seed, settings and attachments. To try a new seed on a finished frame, choose **Generate another variant**. |
 | Continue an edit | Click **Edit** under the result you want and describe the change. The selected frame becomes the source for the next edit. **Start fresh** clears the attachments from the prompt. |
 | Use references | Attach photos and tell the model what to take from each one, for example “Apply the pattern from @Image2 to the vase in @Image1.” The first photo is the main image by default. |
 | Edit part of a photo | Open **Masks** and paint over the area. A mask on the main photo limits where the edit appears. A mask on a reference selects the part to use as an example. |
+| Compare a masked edit | Open the finished image and choose **Before / After**. Drag the divider or use the arrow keys to compare the original on the left with the result on the right. Zoom in and drag the photo to inspect details on both sides. Turn on **Mask outline** to see the edge of the selection. |
 | Generate a video | Choose an available video model, describe the scene or motion, and optionally attach a starting frame. Play or download the finished clip in the chat. |
 
 ## Language and preferences

@@ -142,7 +142,13 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
     }
   }
   async function repeatMessage(message, variant = true) {
-    await createJob(current(), message.text, { ...message.settings, count: 1 }, message.reference, variant);
+    const config = { ...message.settings, count: 1 };
+    // The series settings hold the starting seed, while each frame stores its actual seed.
+    if (!variant && message.seed != null) {
+      config.seed = message.seed;
+      config.randomSeed = false;
+    }
+    await createJob(current(), message.text, config, message.reference, variant);
   }
   async function cancelBatch(chat, batchId) {
     const messages = chat.messages.filter(

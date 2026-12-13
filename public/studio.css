@@ -4,6 +4,7 @@
 @import './app/styles/gallery-media.css';
 @import './app/styles/attachments.css';
 @import './app/styles/dialogs.css';
+@import './app/styles/comparison.css';
 @import './app/styles/responsive-shell.css';
 @import './app/styles/compact-shell.css';
 @import './app/styles/mask-editor.css';

@@ -252,7 +252,7 @@ dialog[open] {
     border-radius: 0;
     width: 100vw;
   }
-  .image-dialog img {
+  .image-viewport {
     max-width: calc(100vw - 32px);
   }
   .network-note {

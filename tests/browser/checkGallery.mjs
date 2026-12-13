@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkComparison } from './checkComparison.mjs';
 export async function checkGallery({ page, engine, finished, errors }) {
   const gallery = page.locator('[data-series-id="series"]');
   assert.ok(await page.locator('#model-select-button').isDisabled());
@@ -138,6 +139,7 @@ export async function checkGallery({ page, engine, finished, errors }) {
   assert.equal(await gallery.locator('.film-thumb:nth-child(3)').getAttribute('aria-pressed'), 'true');
   await gallery.getByRole('button', { name: 'Править', exact: true }).click();
   assert.match(await page.locator('.context-thumb').getAttribute('src'), /third\.png/);
+  await checkComparison(page, engine);
   assert.deepEqual(errors, []);
   await page.getByRole('button', { name: 'Убрать фото 1', exact: true }).click();
   assert.equal(await page.locator('.context-thumb').count(), 0);

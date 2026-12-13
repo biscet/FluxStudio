@@ -81,13 +81,13 @@ dialog::backdrop {
   padding: 48px 16px 18px;
   text-align: center;
 }
-.image-dialog img {
+.image-viewport {
   max-width: calc(96vw - 32px);
   max-height: calc(96dvh - 140px);
-  object-fit: contain;
-  display: block;
+  display: grid;
+  place-items: center;
+  container-type: size;
   margin: 0 auto 17px;
-  border-radius: 4px;
 }
 .image-close {
   position: absolute;

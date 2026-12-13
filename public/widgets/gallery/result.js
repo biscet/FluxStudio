@@ -1,5 +1,5 @@
 import { el, iconButton, button } from '../../shared/ui/dom.js';
-import { imageUrl } from '../../entities/media/reference.js';
+import { imageUrl, mainPhoto } from '../../entities/media/reference.js';
 import { t } from '../../shared/i18n/index.js';
 import { icon } from '../../shared/ui/icons.js';
 import { openImage } from '../../features/media/preview.js';
@@ -45,7 +45,7 @@ export function createResultRenderer({ repeatMessage, selectReference, lockSeed,
     const frame = el('button', 'image-frame');
     frame.type = 'button';
     frame.setAttribute('aria-label', t('Открыть готовую картинку'));
-    frame.addEventListener('click', () => openImage(message.image));
+    frame.addEventListener('click', () => openImage(message.image, mainPhoto(message.reference)));
     const image = el('img', 'result-image');
     image.draggable = false;
     image.alt = message.text;
