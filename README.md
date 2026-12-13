@@ -1,8 +1,21 @@
 ![FLUX Studio](docs/banner.svg)
 
-**English** · [Русский](README.ru.md) · [v1.0.0](https://github.com/biscet/FluxStudio/releases/tag/v1.0.0)
+**English** · [Русский](README.ru.md) · [v2.0.0](https://github.com/biscet/FluxStudio/releases/tag/v2.0.0)
 
 FLUX Studio is a chat interface for working with photos and video on your own ComfyUI server. Generate an image from a prompt, edit an uploaded photo, or pick a result and keep editing from there. Video generation accepts a text prompt and an optional starting image.
+
+## What's new in v2.0.0
+
+| Feature | What changed since v1.0.0 |
+| --- | --- |
+| **Auto layers** | A single chat prompt produces an editable scene. Noct generates the image, Apple Vision separates foreground objects and Noct fills in the background behind them. |
+| **Layer editor** | Combine generated objects, transparent PNGs and selections copied from the canvas. Move, scale, reorder, hide or lock layers and adjust opacity and blending. |
+| **Regenerate one layer** | Change a subject while keeping the other layers intact. Noct uses the visible scene as context. Keep the seed fixed or switch back to the previous version. |
+| **PSD and PNG export** | Save a layered PSD, the visible composition as a PNG or a single cutout with transparency. PSD files retain hidden layers and bake masks and transforms into the pixels. |
+| **Before / After** | Compare a masked edit with the original using a draggable divider, synchronized zoom and an optional mask outline. |
+| **Retry one variant** | Retry a failed or cancelled frame with its own seed, settings, references and masks. **Generate another variant** still picks a new seed. |
+
+For individual object masks, see the [optional Apple Vision setup](scripts/layers-mac/README.md#english). Without it, Auto layers tries to separate the entire foreground as one layer.
 
 ## Working in the studio
 
