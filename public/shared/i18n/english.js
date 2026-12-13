@@ -1,4 +1,7 @@
+import { layerLabels } from './layers.js';
+
 const english = {
+  ...layerLabels,
   'Открытие студии…': 'Opening studio…',
   'Выполняется операция': 'Operation in progress',
   'Открыть историю': 'Open history',

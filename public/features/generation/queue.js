@@ -14,9 +14,12 @@ import { post, api } from '../../shared/api/client.js';
 import { friendlyError, finishFromHistory } from '../../entities/generation/history.js';
 import { ACTIVE } from '../../entities/generation/series.js';
 
+import { activateScene, finishLayer, forkLayerJob } from '../layers/scene.js';
+
 export function createJobQueue({ renderAll, renderSidebar, renderMessages, renderComposer, poll, notify }) {
+  const composing = new WeakSet();
   let submittingQueue = false;
-  async function createJob(chat, text, raw, reference, forceRandom = false) {
+  async function createJob(chat, text, raw, reference, forceRandom = false, layerJob = null) {
     if (deletingChats.has(chat.id)) return toast(t('Дождитесь удаления чата.'));
     if (pending(chat)) return toast(t('В этом чате уже идёт генерация.'));
     if (!activity.online) return toast(t('Включите генератор в панели сервера.'));
@@ -27,16 +30,17 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
         throw Error(t('Модель ещё не установлена на сервере.'));
       plans = variantSeeds(config, forceRandom).map((seed) => ({
         seed,
-        ...makePrompt(text, config, reference, seed),
+        ...makePrompt(text, config, reference, seed, layerJob),
       }));
     } catch (error) {
+      if (layerJob && $('layers-dialog')?.open) throw error;
       return toast(t(error.message));
     }
     const started = Date.now(),
       batchId = uid(),
       wasEmpty = !chat.messages.length;
     // Keep the first seed available when the user switches off random generation.
-    chat.settings.seed = plans[0].seed;
+    if (!layerJob) chat.settings.seed = plans[0].seed;
     const user = {
       id: uid(),
       role: 'user',
@@ -52,6 +56,7 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
       status: 'waiting_submit',
       promptId: uid(),
       started,
+      ...(layerJob && { layerJob }),
       modelInfo: catalog.get(config.model),
       text: user.text,
       settings: { ...config },
@@ -65,7 +70,7 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
     }));
     chat.messages.push(user, ...variants);
     chat.updated = started;
-    chat.draft = '';
+    if (!layerJob || (wasEmpty && chat.draft === text)) chat.draft = '';
     if (wasEmpty) chat.title = text.trim().slice(0, 58);
     const composer = $('composer');
     const start = wasEmpty && chat.id === state.activeId ? composer.getBoundingClientRect() : null;
@@ -78,6 +83,7 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
       transition(composer, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], 260);
     }
     await flushQueued();
+    return variants[0];
   }
   async function flushQueued() {
     if (submittingQueue || !activity.online) return;
@@ -94,7 +100,13 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
         message.status = 'submitting';
         save();
         try {
-          const graph = makePrompt(message.text, message.settings, message.reference, message.seed);
+          const graph = makePrompt(
+            message.text,
+            message.settings,
+            message.reference,
+            message.seed,
+            message.layerJob,
+          );
           await post(
             '/prompt',
             {
@@ -148,7 +160,7 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
       config.seed = message.seed;
       config.randomSeed = false;
     }
-    await createJob(current(), message.text, config, message.reference, variant);
+    await createJob(current(), message.text, config, message.reference, variant, forkLayerJob(message));
   }
   async function cancelBatch(chat, batchId) {
     const messages = chat.messages.filter(
@@ -190,7 +202,23 @@ export function createJobQueue({ renderAll, renderSidebar, renderMessages, rende
     }
   }
   function settle(chat, message, result) {
-    if (!ACTIVE.has(message.status)) return;
+    if (!ACTIVE.has(message.status) || composing.has(message)) return;
+    if (message.layerJob && result.image && !result.layerJob) {
+      // A repeated poll or cancel can see the same server output while the PNG is being assembled.
+      composing.add(message);
+      finishLayer(message, result.image)
+        .catch(() => ({
+          status: 'error',
+          error: t('Не удалось собрать слои. Предыдущий кадр сохранён.'),
+          images: [result.image],
+        }))
+        .then((completed) => {
+          composing.delete(message);
+          settle(chat, message, completed);
+        });
+      return;
+    }
+    if (result.layerJob) activateScene(chat, structuredClone(result.layerJob.scene));
     Object.assign(message, result);
     message.elapsed = Date.now() - message.started;
     if (message.image) {

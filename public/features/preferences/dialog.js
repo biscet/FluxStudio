@@ -144,6 +144,7 @@ export function setupPreferences({ refreshLanguage, syncPicker, setChat }) {
 
   function notify(chat, message) {
     if (alerts.value === 'off') return;
+    if (message.layerJob && chat.id === state.activeId && !document.hidden && $('layers-dialog')?.open) return;
     const frames = seriesFor(chat.messages, message);
     if (frames.some((frame) => ACTIVE.has(frame.status)) || frames.every((frame) => frame.status === 'cancelled'))
       return;

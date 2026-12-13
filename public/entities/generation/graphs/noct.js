@@ -2,7 +2,7 @@ import { node } from '../graph-node.js';
 import { imagePath } from '../../media/reference.js';
 import { dimensions } from '../settings.js';
 
-function noctPrompt({ text, s, refs, reference, editMask, seed, width, height }) {
+function noctPrompt({ text, s, refs, reference, editMask, seed, width, height, rawLayer = false }) {
   const prompt = {
     1: node('UNETLoader', { unet_name: 'NoctQ_V4_int8_convrot.safetensors', weight_dtype: 'default' }),
     2: node('NoctCLIPLoader', { clip_name: 'qwen3vl_8b_int8_convrot.safetensors' }),
@@ -88,7 +88,8 @@ function noctPrompt({ text, s, refs, reference, editMask, seed, width, height })
     const rgba = String(40 + index);
     prompt[rgba] = node('JoinImageWithAlpha', { image: [id, 0], alpha: [id, 1] });
     const selection = (!reference || index > 0) && image.editMask;
-    const shape = !reference || selection ? dimensions({ ...s, aspect: 'auto' }, image) : { width, height };
+    const shape =
+      !rawLayer && (!reference || selection) ? dimensions({ ...s, aspect: 'auto' }, image) : { width, height };
     prompt[scaled] = node('ImageScale', {
       image: [rgba, 0],
       upscale_method: 'lanczos',
@@ -140,6 +141,8 @@ function noctPrompt({ text, s, refs, reference, editMask, seed, width, height })
     // White selects denoising; the mask must never become a reference image.
     prompt['54'] = node('SetLatentNoiseMask', { samples: ['30', 0], mask: ['52', 0] });
     prompt['11'].inputs.latent_image = ['54', 0];
+  }
+  if (editMask && !rawLayer) {
     // Composite only the selected area; keep the resized original elsewhere.
     prompt['53'] = node('ImageCompositeMasked', {
       destination: ['21', 0],

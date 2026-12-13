@@ -6,14 +6,17 @@ import { openImage } from '../../features/media/preview.js';
 import { saveSoon, current, save } from '../../entities/chat/store.js';
 import { resultModel } from '../../entities/generation/catalog.js';
 
-export function createResultRenderer({ repeatMessage, selectReference, lockSeed, openSettings }) {
+export function createResultRenderer({ repeatMessage, selectReference, lockSeed, openSettings, openLayers }) {
   const revealedImages = new Set();
   function renderResult(view, message) {
     const media = message.video || message.image;
     if (message.video) renderVideo(view, message);
     else {
       renderImage(view, message);
-      view.actions.append(button(t('Править'), 'edit', () => selectReference(media), 'pill primary'));
+      view.actions.append(
+        button(t('Править'), 'edit', () => selectReference(media), 'pill primary'),
+        button(t('Слои'), 'layers', () => openLayers(message), 'pill'),
+      );
     }
     const download = el('a', 'pill');
     download.href = imageUrl(media, true);

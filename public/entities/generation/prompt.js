@@ -3,8 +3,10 @@ import { references, mainPhoto, imagePath } from '../media/reference.js';
 import { t } from '../../shared/i18n/index.js';
 import { videoPrompt } from './graphs/video.js';
 import { noctPrompt } from './graphs/noct.js';
+import { layerPrompt } from './graphs/layers.js';
 
-function makePrompt(text, rawSettings, reference, seed) {
+function makePrompt(text, rawSettings, reference, seed, layerJob = null) {
+  if (layerJob && rawSettings?.model && rawSettings.model !== 'noct') throw Error(t('Для слоёв выберите Noct.'));
   const s = settings(rawSettings, reference);
   const refs = references(reference);
   if (refs.length > MODELS[s.model].maxReferences)
@@ -21,6 +23,7 @@ function makePrompt(text, rawSettings, reference, seed) {
     if (Number(match[1]) < 1 || Number(match[1]) > refs.length)
       throw Error(t('Сначала прикрепите фото для {0}.', match[0]));
   text = text.replace(/@Image(\d+)\b/gi, (_, n) => `image ${Number(n)}`);
+  if (layerJob) return layerPrompt({ text, s, refs, reference, seed, editMask }, layerJob);
   const { width, height } = dimensions(
     editMask && !MODELS[s.model].video ? { ...s, aspect: 'auto' } : s,
     reference,

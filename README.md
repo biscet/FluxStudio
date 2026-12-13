@@ -14,6 +14,9 @@ FLUX Studio is a chat interface for working with photos and video on your own Co
 | Use references | Attach photos and tell the model what to take from each one, for example “Apply the pattern from @Image2 to the vase in @Image1.” The first photo is the main image by default. |
 | Edit part of a photo | Open **Masks** and paint over the area. A mask on the main photo limits where the edit appears. A mask on a reference selects the part to use as an example. |
 | Compare a masked edit | Open the finished image and choose **Before / After**. Drag the divider or use the arrow keys to compare the original on the left with the result on the right. Zoom in and drag the photo to inspect details on both sides. Turn on **Mask outline** to see the edge of the selection. |
+| Build a layered photo | Choose Noct and open **Layers** in the header or under a photo. Generate a background or open a photo. Click **+ Layer**, paint the area for the new subject, describe it and click **Generate layer**. You can also import a transparent PNG or use **Copy selection** to copy visible pixels into the new layer. |
+| Regenerate one layer | Select its thumbnail, edit its prompt and click **Regenerate layer**. Noct receives the other visible layers as context. The brush and eraser define which pixels belong to the layer. Lock the seed to reuse it or choose **Swap versions** to go back to the previous result. |
+| Arrange and export layers | Move and resize layers, change their order, opacity and blend mode, or hide and lock them. **Layer PNG** saves the selected cutout and **PNG** saves the visible composition. **PSD** keeps separate raster layers, including hidden ones, with masks and transforms applied to the pixels. |
 | Generate a video | Choose an available video model, describe the scene or motion, and optionally attach a starting frame. Play or download the finished clip in the chat. |
 
 ## Language and preferences

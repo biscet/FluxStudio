@@ -1,3 +1,4 @@
+import { setupLayers } from '../features/layers/editor.js';
 import { current, chatTitle, save, state } from '../entities/chat/store.js';
 import { setText, $ } from '../shared/ui/dom.js';
 import { autoHeight } from '../shared/ui/viewport.js';
@@ -76,7 +77,13 @@ const {
   createJob: (...args) => createJob(...args),
   openSettings,
 });
+const layers = setupLayers({
+  createJob: (...args) => createJob(...args),
+  cancelMessage: (...args) => cancelMessage(...args),
+  syncPicker,
+});
 const { renderResult } = createResultRenderer({
+  openLayers: layers.open,
   repeatMessage: (...args) => repeatMessage(...args),
   selectReference,
   lockSeed,
@@ -109,6 +116,7 @@ const { connect, poll } = createJobMonitor({ flushQueued, renderComposer, settle
 
 function renderComposer() {
   paintComposer();
+  layers.update();
 }
 
 function renderAll() {
@@ -155,6 +163,7 @@ $('header-new').addEventListener('click', newChat);
 
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('click', (event) => {
+    if (dialog.id === 'layers-dialog') return;
     if (event.target !== dialog || (dialog.id === 'mask-dialog' && maskSession?.saving)) return;
     const r = dialog.getBoundingClientRect();
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)

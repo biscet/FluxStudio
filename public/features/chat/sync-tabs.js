@@ -23,6 +23,9 @@ export function syncChatTabs({ notify, newChat, closeObsoleteDialog, renderAll }
         }
         return previous ? Object.assign(previous, message) : message;
       });
+      // Preserve the active brush and its undo history on unrelated storage writes.
+      if (next.layerScene && JSON.stringify(next.layerScene) === JSON.stringify(old.layerScene))
+        next.layerScene = old.layerScene;
       return Object.assign(old, next);
     });
     for (const { chat, message } of finishedSeries.values()) notify(chat, message);
